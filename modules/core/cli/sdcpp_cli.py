@@ -4,8 +4,7 @@ import os
 import re
 import sys
 import subprocess
-from typing import Any
-from collections.abc import Generator
+from typing import Any, Generator
 
 import gradio as gr
 
