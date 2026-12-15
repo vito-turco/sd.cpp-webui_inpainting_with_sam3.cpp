@@ -18,7 +18,6 @@ from modules.utils.ui_events import (
     unet_tab_switch, ckpt_tab_switch,
     refresh_all_options
 )
-from modules.ui.progress import create_progress_bar, progress_update
 from modules.ui.models import create_img_model_sel_ui
 from modules.ui.loras import (
     create_lora_sel_ui, bind_lora_events
@@ -257,7 +256,20 @@ with gr.Blocks() as txt2img_server_block:
                         visible=False
                     )
                 with gr.Row():
-                    progress_bar = create_progress_bar()
+                    progress_slider = gr.Slider(
+                        minimum=0,
+                        maximum=100,
+                        value=0,
+                        interactive=False,
+                        visible=False,
+                        label="Progress",
+                    )
+                with gr.Row():
+                    progress_textbox = gr.Textbox(
+                        label="Status:",
+                        visible=False,
+                        interactive=False
+                    )
                 with gr.Row():
                     img_final = gr.Gallery(
                         label="Generated images",
@@ -272,8 +284,7 @@ with gr.Blocks() as txt2img_server_block:
                         label="Statistics:",
                         show_label=True,
                         value="",
-                        interactive=False,
-                        visible=False
+                        interactive=False
                     )
                 with gr.Row():
                     command = gr.Textbox(
@@ -312,11 +323,11 @@ with gr.Blocks() as txt2img_server_block:
         ]
 
     def _reset_outputs():
-        # Keep the command, clear the rest
         return (
-            progress_update(visible=False),
+            gr.update(visible=False, value=0),
             gr.update(visible=False, value=""),
-            gr.skip(),
+            gr.update(value=""),
+            gr.update(value=""),
             gr.update(value=None),
             gr.update(visible=False, value=""),
         )
@@ -356,7 +367,7 @@ with gr.Blocks() as txt2img_server_block:
             start_watcher(server_state.ip, server_state.port)
 
         is_running = server_state.running
-        reset = _reset_outputs() if was_crashed else (gr.skip(),) * 5
+        reset = _reset_outputs() if was_crashed else (gr.skip(),) * 6
 
         return (
             status,
@@ -397,7 +408,8 @@ with gr.Blocks() as txt2img_server_block:
         server_start,
         server_stop,
         *server_config_components,
-        progress_bar,
+        progress_slider,
+        progress_textbox,
         stats,
         command,
         img_final,
@@ -441,7 +453,8 @@ with gr.Blocks() as txt2img_server_block:
 
     ui_outputs = {
         'gen_btn': gen_btn,
-        'progress_bar': progress_bar,
+        'progress_slider': progress_slider,
+        'progress_textbox': progress_textbox,
         'stats': stats,
         'command': command,
         'img_final': img_final,
