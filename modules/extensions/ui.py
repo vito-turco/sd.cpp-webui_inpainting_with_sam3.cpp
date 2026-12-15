@@ -35,10 +35,9 @@ INFO_CSS = """
 
 def ensure_loaded():
     """
-    The common tab modules build their UI when they are imported,
-    which is before main() runs, so the first one to need the
-    extensions loads them (load_extensions only works once). The mode
-    tab modules import later, inside sdcpp_launch, and ask again.
+    The tab modules build their UI when they are imported, which is
+    before main() runs, so the first one to need the extensions loads
+    them (load_extensions only works once).
     """
     from modules.shared_instance import config
     load_extensions(config)
