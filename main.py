@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """sd.cpp-webui - entry point.
 
 Thin wrapper: all wiring lives in modules.app.
