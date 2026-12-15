@@ -1,7 +1,9 @@
 """sd.cpp-webui - Utilities for image processing"""
 
-import gradio as gr
 from PIL import Image
+
+import gradio as gr
+
 
 SIZE_MIN = 64
 SIZE_MAX = 4096

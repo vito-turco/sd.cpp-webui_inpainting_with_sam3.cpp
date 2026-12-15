@@ -3,7 +3,6 @@
 import gradio as gr
 
 from modules.shared_instance import prompt_manager
-
 from .constants import RELOAD_SYMBOL
 
 

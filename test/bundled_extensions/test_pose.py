@@ -1,4 +1,3 @@
-import json
 import shutil
 import sys
 from pathlib import Path
@@ -7,6 +6,8 @@ from types import SimpleNamespace
 import gradio as gr
 import pytest
 from PIL import Image
+
+import json
 
 from extensions.pose import detector, editor, extension, skeleton
 from modules.extensions import deps

@@ -23,12 +23,14 @@ Conditions (Option.when / Out.when), all of them must hold:
 This module must not import application modules.
 """
 
-from collections.abc import Callable
 from typing import Any
+from collections.abc import Callable
 
 from modules.options import convert as converters
 from modules.options import registry
-from modules.options.spec import DEFAULT_SCOPES, Group, Option, Out, expand_scopes
+from modules.options.spec import (
+    DEFAULT_SCOPES, Group, Option, Out, expand_scopes
+)
 
 
 class Context:

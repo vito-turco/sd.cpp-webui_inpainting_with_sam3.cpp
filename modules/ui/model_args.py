@@ -1,6 +1,5 @@
 """sd.cpp-webui - UI component for model arguments"""
 import gradio as gr
-
 from modules.shared_instance import config
 from modules.ui.constants import QUANTS
 

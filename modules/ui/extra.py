@@ -3,7 +3,10 @@
 import gradio as gr
 
 from modules.shared_instance import config
-from modules.ui.constants import LOG_LEVEL, PREDICTION, RNG, SAMPLER_RNG, VAE_FORMAT
+
+from modules.ui.constants import (
+    RNG, SAMPLER_RNG, PREDICTION, VAE_FORMAT, LOG_LEVEL
+)
 
 
 def create_extras_ui(generation: bool = True, launch: bool = True):

@@ -2,23 +2,23 @@
 
 import os
 import re
-import subprocess
 import sys
-from collections.abc import Generator
+import subprocess
 from typing import Any
+from collections.abc import Generator
 
 import gradio as gr
 
 from modules.core.common.sd_common import (
-    CommonRunner,
-    expand_output_index,
-    has_output_index_spec,
-    image_to_pil,
+    CommonRunner, image_to_pil,
+    has_output_index_spec, expand_output_index
 )
 from modules.options import emit
-from modules.shared_instance import SD_CLI, config, subprocess_manager
-from modules.ui.progress import progress_update
 from modules.utils.math_utils import remember_seed
+from modules.ui.progress import progress_update
+from modules.shared_instance import (
+    config, subprocess_manager, SD_CLI
+)
 
 
 class CommandRunner(CommonRunner):

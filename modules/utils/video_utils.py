@@ -1,7 +1,7 @@
 """sd.cpp-webui - Utilities for video processing"""
 
-import os
 import struct
+import os
 
 
 def get_avi_resolution(filepath: str) -> tuple[int | None, int | None]:

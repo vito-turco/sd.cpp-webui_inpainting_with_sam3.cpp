@@ -2,7 +2,9 @@ import os
 
 import pytest
 
-from modules.utils.resolution_manager import BUILTIN_RESOLUTIONS, ResolutionManager
+from modules.utils.resolution_manager import (
+    ResolutionManager, BUILTIN_RESOLUTIONS
+)
 
 
 @pytest.fixture

@@ -1,11 +1,14 @@
 """sd.cpp-webui - Model loader module"""
 
 import os
-
-import gradio as gr
 import httpx
 
-from modules.shared_instance import config, current_mode, server_state
+import gradio as gr
+
+from modules.shared_instance import (
+    config, current_mode, server_state
+)
+
 
 SUPPORTED_EXTENSIONS = (".gguf", ".safetensors", ".sft", ".pth", ".ckpt")
 MODEL_DIR_MAP = {

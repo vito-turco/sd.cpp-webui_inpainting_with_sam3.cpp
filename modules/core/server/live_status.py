@@ -15,8 +15,9 @@ import time
 
 import gradio as gr
 
-from modules.core.server.status_monitor import server_status_monitor_wrapper
 from modules.shared_instance import server_state
+from modules.core.server.status_monitor import server_status_monitor_wrapper
+
 
 _watcher_thread = None
 _watcher_stop = None

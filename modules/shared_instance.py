@@ -2,15 +2,18 @@
 
 import sys
 
-import modules.utils.queue as queue_manager
-from modules.settings import ConfigManager
 from modules.utils.file_utils import migrate_legacy_configs
-from modules.utils.preset_manager import PresetManager
-from modules.utils.prompt_manager import PromptManager
-from modules.utils.resolution_manager import ResolutionManager
-from modules.utils.sd_interface import SDChoicesCache, exe_name
+from modules.settings import ConfigManager
+from modules.utils.sd_interface import (
+    SDChoicesCache, exe_name
+)
 from modules.utils.subprocess_manager import SubprocessManager
+import modules.utils.queue as queue_manager
 from modules.utils.ui_state import ModelState
+from modules.utils.prompt_manager import PromptManager
+from modules.utils.preset_manager import PresetManager
+from modules.utils.resolution_manager import ResolutionManager
+
 
 current_mode = "server" if "--server" in sys.argv else "cli"
 

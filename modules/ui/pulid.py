@@ -4,11 +4,12 @@ from functools import partial
 
 import gradio as gr
 
-from modules.loader import get_models, reload_models
 from modules.shared_instance import config
+from modules.loader import (
+    get_models, reload_models
+)
 from modules.utils.ui_events import update_interactivity
-
-from .constants import PULID_EMBEDDING_EXT, RELOAD_SYMBOL
+from .constants import RELOAD_SYMBOL, PULID_EMBEDDING_EXT
 
 
 def create_pulid_ui():

@@ -6,9 +6,13 @@ from typing import Any
 
 import gradio as gr
 
-from modules.core.common.sd_common import CommonRunner
+from modules.core.common.sd_common import (
+    CommonRunner
+)
+from modules.shared_instance import (
+    subprocess_manager, SD_SERVER, server_state
+)
 from modules.options import convert, emit
-from modules.shared_instance import SD_SERVER, server_state, subprocess_manager
 
 
 class ServerRunner(CommonRunner):
