@@ -15,7 +15,6 @@ Options:
                                                  Expected format: {"username1": "password1", "username2": "password2"}
     -Allow-Insecure-Dir, --allow-insecure-dir    Allows the usage of external or linked directories based on config.json
     -Extensions, --extensions                    Enable extensions (asks before installing their requirements)
-    -Pages, --pages                              Open every tab as a page of its own (faster page loads, experimental)
 
 "@
     exit $ExitCode
@@ -30,7 +29,6 @@ $parsedArgs = @{
     Credentials = $false
     AllowInsecureDir = $false
     Extensions = $false
-    Pages = $false
 }
 
 foreach ($arg in $args) {
@@ -50,8 +48,6 @@ foreach ($arg in $args) {
         '^-Allow-Insecure-Dir$' { $parsedArgs.AllowInsecureDir = $true }
         '^--extensions$'        { $parsedArgs.Extensions = $true }
         '^-Extensions$'         { $parsedArgs.Extensions = $true }
-        '^--pages$'             { $parsedArgs.Pages = $true }
-        '^-Pages$'              { $parsedArgs.Pages = $true }
         default {
             Write-Host "Error: Unknown command parameter: $arg" -ForegroundColor Red
             Show-Help 1
@@ -68,7 +64,6 @@ $Autostart = $parsedArgs.Autostart
 $Credentials = $parsedArgs.Credentials
 $AllowInsecureDir = $parsedArgs.AllowInsecureDir
 $Extensions = $parsedArgs.Extensions
-$Pages = $parsedArgs.Pages
 
 $ErrorActionPreference = 'Stop'
 
@@ -146,7 +141,6 @@ if ($Autostart) { $pythonArgs += "--autostart" }
 if ($Credentials) { $pythonArgs += "--credentials" }
 if ($AllowInsecureDir) { $pythonArgs += "--allow-insecure-dir" }
 if ($Extensions) { $pythonArgs += "--extensions" }
-if ($Pages) { $pythonArgs += "--pages" }
 
 if ($pythonArgs.Count -eq 0) {
     Write-Host "Starting the WebUI...`n"

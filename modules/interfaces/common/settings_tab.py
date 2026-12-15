@@ -20,7 +20,6 @@ from modules.ui.performance import create_performance_ui
 from modules.ui.preview import create_preview_ui
 from modules.ui.taesd import create_taesd_ui
 from modules.ui.vae_tiling import create_vae_tiling_ui
-from modules.utils import live_defaults
 from modules.utils.ui_events import refresh_all_options
 
 OUTPUT_SCHEMES = ["Sequential", "Timestamp", "TimestampMS", "EpochTime"]
@@ -52,15 +51,13 @@ class SettingsBinder:
         self.ordered_components.append(component)
         return component
 
-    def save(self, request: gr.Request, *args) -> str:
+    def save(self, *args) -> str:
         params = dict(zip(self.ordered_keys, args))
-        with live_defaults.applied(request):
-            self.config.update_settings(params)
+        self.config.update_settings(params)
         return "✅ Settings saved successfully."
 
-    def reset(self, request: gr.Request) -> tuple:
-        with live_defaults.applied(request):
-            self.config.reset_defaults()
+    def reset(self) -> tuple:
+        self.config.reset_defaults()
         status = "🔄 Defaults restored."
         # Refresh every registered widget with the restored defaults,
         # otherwise stale values are re-saved on the next "Save defaults".
@@ -341,6 +338,17 @@ with gr.Blocks() as settings_block:
     ordered_keys = binder.ordered_keys
     ordered_components = binder.ordered_components
 
+    save_btn.click(
+        binder.save,
+        inputs=ordered_components,
+        outputs=[status_textbox]
+    )
+
+    restore_btn.click(
+        binder.reset,
+        inputs=[],
+        outputs=[status_textbox] + ordered_components
+    )
 
     # Safely collect refresh targets
     refresh_outputs = [
@@ -369,23 +377,3 @@ with gr.Blocks() as settings_block:
         inputs=[],
         outputs=refresh_outputs
     )
-
-
-def bind_saving() -> list:
-    """
-    Binds the "Save defaults" and "Restore defaults" buttons and returns
-    their events. Called by the app once the tab is rendered: how the
-    new defaults reach the other tabs depends on the layout.
-    """
-    return [
-        save_btn.click(
-            binder.save,
-            inputs=ordered_components,
-            outputs=[status_textbox]
-        ),
-        restore_btn.click(
-            binder.reset,
-            inputs=[],
-            outputs=[status_textbox] + ordered_components
-        ),
-    ]
