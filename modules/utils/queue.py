@@ -49,7 +49,7 @@ def _background_worker():
                         current_job_state["status"],
                         current_job_state["stats"],
                         current_job_state["images"],
-                        *_
+                        *rest
                     ) = result
                 else:
                     print(
