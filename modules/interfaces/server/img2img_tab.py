@@ -311,8 +311,7 @@ with gr.Blocks() as img2img_server_block:
                         columns=[3],
                         rows=[1],
                         object_fit="contain",
-                        height="auto",
-                        buttons=["share", "download", "fullscreen"]
+                        height="auto"
                     )
                 with gr.Row():
                     stats = gr.Textbox(

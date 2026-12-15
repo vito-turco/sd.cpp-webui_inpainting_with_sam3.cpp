@@ -155,8 +155,7 @@ with gr.Blocks() as convert_block:
     convert_btn.click(
         convert_wrapper,
         inputs=ordered_components,
-        outputs=[command, progress_bar, status_textbox],
-        show_progress="hidden"
+        outputs=[command, progress_bar, status_textbox]
     )
 
     kill_btn.click(
