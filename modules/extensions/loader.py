@@ -40,9 +40,14 @@ _DEFAULT_EXT_DIR = os.path.normpath(DIR_DEFAULTS['ext_dir'])
 # because the tab modules need the answer while they are imported).
 def _flag_given(argv: list[str]) -> bool:
     """
-    Whether --extensions is in argv.
+    Whether --extensions is in argv, spelled the way argparse accepts it
+    (any unique prefix: --ext, --extens...), so the flag can't be
+    accepted by the parser and ignored here.
     """
-    return '--extensions' in argv[1:]
+    return any(
+        len(arg) > 2 and '--extensions'.startswith(arg)
+        for arg in argv[1:] if arg.startswith('--')
+    )
 
 
 ENABLED = _flag_given(sys.argv)
