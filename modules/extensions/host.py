@@ -98,8 +98,6 @@ class Extension:
     gallery_actions: list[tuple[str, Callable]] = field(default_factory=list)
     # folder -> label, of the output folders it declared
     outputs: dict[str, str] = field(default_factory=dict)
-    # The config keys its settings created
-    new_keys: list[str] = field(default_factory=list)
 
     @property
     def name(self) -> str:
@@ -141,13 +139,7 @@ class Extension:
         self.status, self.reason = FAILED, reason
 
     def clear(self):
-        """Forget everything register(api) added, the config too."""
-        if self.new_keys:
-            config = _config()
-            for key in self.new_keys:
-                config.data.pop(key, None)
-            self.new_keys.clear()
-            config.save_config()
+        """Forget everything register(api) added."""
         self.tabs.clear()
         self.uis.clear()
         self.settings.clear()
