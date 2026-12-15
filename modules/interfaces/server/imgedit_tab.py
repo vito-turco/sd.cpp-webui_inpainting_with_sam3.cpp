@@ -16,8 +16,7 @@ from modules.utils import streaming_queue as queue_manager
 from modules.utils.image_utils import size_updater
 from modules.utils.ui_events import (
     get_ordered_inputs, bind_generation_pipeline,
-    refresh_all_options,
-    OUTPUT_GALLERY_CLASS
+    refresh_all_options
 )
 from modules.ui.progress import create_progress_bar, progress_update
 from modules.ui.models import create_imgedit_model_sel_ui
@@ -271,8 +270,7 @@ with gr.Blocks() as imgedit_server_block:
                         rows=[1],
                         object_fit="contain",
                         height="auto",
-                        buttons=["share", "download", "fullscreen"],
-                        elem_classes=[OUTPUT_GALLERY_CLASS]
+                        buttons=["share", "download", "fullscreen"]
                     )
                 with gr.Row():
                     stats = gr.Textbox(
