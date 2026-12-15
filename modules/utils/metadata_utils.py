@@ -199,7 +199,8 @@ def find_sdcpp_generation(text_data: str) -> Optional[tuple]:
             continue
         if isinstance(record, dict) and record.get('schema') == SDCPP_SCHEMA:
             infotext = text_data[:idx].rstrip()
-            infotext = infotext.removesuffix(',')
+            if infotext.endswith(','):
+                infotext = infotext[:-1]
             return infotext, record
         end = idx
 

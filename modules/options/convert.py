@@ -146,7 +146,8 @@ def sampler_api(value, ctx):
     if not text:
         return None
     n = text.lower()
-    n = n.removeprefix('k_')
+    if n.startswith('k_'):
+        n = n[2:]
     return SAMPLER_ALIASES.get(n, n)
 
 
