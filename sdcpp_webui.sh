@@ -17,7 +17,6 @@ Options:
     --credentials:           Enable password protection using credentials.json
                              Expected format: {"username1": "password1", "username2": "password2"}
     --allow-insecure-dir:    Allows the usage of external or linked directories based on config.json
-    --extensions             Enable extensions (asks before installing their requirements)
 
 EOF
 exit "${1:-0}"
@@ -31,7 +30,7 @@ for arg in "$@"; do
     --server)
       SERVER_MODE=1
       ;;
-    --listen|--autostart|--credentials|--allow-insecure-dir|--extensions)
+    --listen|--autostart|--credentials|--allow-insecure-dir)
       ;;
     *)
       printf "Error: Unknown command parameter: %s\n" "$arg" >&2
@@ -64,27 +63,11 @@ fi
 echo "Activating virtual environment..."
 source "venv/bin/activate"
 
-# Only installs when something is missing; pip's output is shown
-if python3 check_requirements.py requirements.txt > /dev/null; then
-    echo "Requirements are installed."
-else
-    echo "Some requirements are missing:"
-    python3 check_requirements.py requirements.txt || true
-    echo
-    echo "Installing the requirements..."
-    if ! pip install --disable-pip-version-check -r requirements.txt; then
-        echo "Error: failed to install the requirements."
-        exit 1
-    fi
-    if ! python3 check_requirements.py requirements.txt > /dev/null; then
-        echo "Error: the requirements are still not met."
-        exit 1
-    fi
-fi
+pip install --quiet --disable-pip-version-check -r requirements.txt
 
 if [ $# -eq 0 ]; then
-    printf "\nStarting the WebUI...\n\n"
+    printf "Starting the WebUI...\n\n"
 else
-    printf "\nStarting the WebUI with arguments: %s\n\n" "$*"
+    printf "Starting the WebUI with arguments: %s\n\n" "$*"
 fi
 python3 sdcpp_webui.py "$@"
