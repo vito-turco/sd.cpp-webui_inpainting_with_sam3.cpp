@@ -1,11 +1,12 @@
 """sd.cpp-webui - Image to image UI"""
-
 from functools import partial
-
+from sam_utils import generate_sam3_masks, on_checkbox_change, process_corrected_mask, swap_dimensions, resize_and_show
 import gradio as gr
-
+from PIL import Image
+import numpy as np
+from pathlib import Path
+from modules.ui.constants import RELOAD_SYMBOL
 from modules.core.cli.sdcpp_cli import img2img
-from modules.utils.image_utils import size_updater
 from modules.utils.ui_events import (
     get_ordered_inputs, bind_generation_pipeline,
     unet_tab_switch, ckpt_tab_switch,
@@ -49,7 +50,36 @@ from modules.ui.deprecated import create_deprecated_ui
 from modules.ui.environment import create_env_ui
 # from modules.ui.experimental import create_experimental_ui
 
+def load_input_image_standard_pipeline(input_img_):
+	return input_img_, None
+def check_image(img):
+	if img is not None:
+		return gr.update(interactive=True)
+	return gr.update(interactive=False)
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+SAM_MODELS_DIR = PROJECT_ROOT / "models" / "sam"
 
+
+def list_sam_models(models_dir: Path = SAM_MODELS_DIR) -> list[str]:
+    """Return available SAM model filenames from models/sam."""
+    if not models_dir.exists() or not models_dir.is_dir():
+        return []
+    # Adjust extensions if your models use another format (e.g., .safetensors, .onnx)
+    extensions = {".pth", ".pt", ".ggml", ".safetensors", ".onnx"}
+    return sorted(
+        p.name for p in models_dir.iterdir()
+        if p.is_file() and p.suffix.lower() in extensions
+    )
+def refresh_sam_models(current_value: str | None) -> gr.Dropdown:
+    """Rescan models/sam and preserve the current selection if still present."""
+    models = list_sam_models()
+    if current_value in models:
+        selected = current_value
+    else:
+        selected = models[0] if models else None
+    return gr.Dropdown(choices=models, value=selected)
+
+initial_models = list_sam_models()
 img2img_params = {}
 
 with gr.Blocks()as img2img_block:
@@ -90,7 +120,8 @@ with gr.Blocks()as img2img_block:
 
                 generation_settings_ui = create_generation_settings_ui()
                 inputs_map.update(generation_settings_ui)
-
+                inputs_map['in_img_inp'] = gr.Image(label="Tmp Image", type="filepath", sources=[], interactive=False, visible=False)
+                inputs_map['in_img_mask'] = gr.Image(label="Tmp mask", type="filepath", sources=[], interactive=False, visible=False)
                 with gr.Row():
                     img_cfg_bool = gr.Checkbox(
                         label="Enable Image CFG",
@@ -217,23 +248,158 @@ with gr.Blocks()as img2img_block:
                 refresh_opt = gr.Button(
                     value="Refresh sd options"
                 )
+        with gr.Group():
+            # Output
+            with gr.Column(scale=1):
 
-        # Output
-        with gr.Column(scale=1):
-            with gr.Row():
-                img_inp_img2img = gr.Image(
-                    sources="upload", type="filepath"
-                )
-                inputs_map['in_img_inp'] = img_inp_img2img
-            with gr.Row():
-                with gr.Accordion(label="Mask", open=False):
-                    img_mask = gr.ImageEditor(
-                        sources="upload",
-                        type="filepath",
-                        layers=False
-                    )
-                inputs_map['in_img_mask'] = img_mask
-            with gr.Group():
+
+                with gr.Row():
+                    with gr.Accordion(label="SAM Mask Generator", open=False):
+
+                        sam_img_editor = gr.ImageEditor(
+                            label="Image & Mask Editor",
+                            type="numpy",
+                            fixed_canvas=True,
+                            canvas_size=(800,800),
+                            sources="upload",
+                            brush=gr.Brush(
+                                colors=["#0000ff"],
+                                default_color="#0000ff",
+                                default_size=20
+                            ),
+                            eraser=gr.Eraser(default_size=20)
+                        )
+
+                        sam_prompt = gr.Textbox(
+                            label="SAM Prompt",
+                            value="object"
+                        )
+                        with gr.Row(equal_height=True):
+                            sam_model_dropdown = gr.Dropdown(
+                                label="SAM Model",
+                                choices=initial_models,
+                                value=initial_models[0] if initial_models else None,
+                                allow_custom_value=False,
+                                scale=8,
+                                min_width=160,
+                                interactive=True
+                            )
+                            sam_refresh_btn = gr.Button(
+                                value=RELOAD_SYMBOL,
+                                scale=0,
+                                min_width=40,
+                            )
+                        nms_tresh = gr.Slider(
+                            label="NMS threshold",
+                            minimum=0,
+                            maximum=1,
+                            step=0.05,
+                            value=0.5,
+                            interactive=True
+                        )
+                        score_thresh = gr.Slider(
+                            label="Score Threshold",
+                            minimum=0,
+                            maximum=1,
+                            step=0.05,
+                            value=0.5,
+                            interactive=True
+                        )
+                        sam_generate_btn = gr.Button(
+                            "Generate SAM Masks"
+                        )
+
+                        sam_mask_selector = gr.CheckboxGroup(
+                            choices=[],
+                            label="Select masks to merge"
+                        )
+
+                        mask_dilation = gr.Slider(
+                            label="Mask Dilation",
+                            minimum=0,
+                            maximum=50,
+                            step=1,
+                            value=10,
+                            interactive=True
+                        )
+
+                        mask_erosion = gr.Slider(
+                            label="Mask Erosion",
+                            minimum=0,
+                            maximum=50,
+                            step=1,
+                            value=0,
+                            interactive=True
+                        )
+
+                        mask_blur = gr.Slider(
+                            label="Mask Blur",
+                            minimum=0,
+                            maximum=50,
+                            step=1,
+                            value=8,
+                            interactive=True
+                        )
+                        sam_status = gr.Textbox(
+                            label="Status"
+                        )
+                        invert_mask = gr.Checkbox(
+                            label="Invert mask (background ↔ foreground)",
+                            value=False
+                        )
+                        sam_extract_btn = gr.Button(
+                            "Extract Final Mask"
+                        )
+
+                        final_mask_preview = gr.Image(
+                            label="Final Mask",
+                            type="filepath",
+                            # sources=[],
+                            visible=False
+                        )
+                        with gr.Row():
+                            img_inp_img2img = gr.Image(
+                                sources="upload", type="filepath", visible=False,
+                            )
+
+                        gr.Markdown("### Resize image and mask")
+
+                        with gr.Row():
+                            with gr.Group():
+                                width_input = gr.Number(
+                                    label="Width",
+                                    minimum=0,
+                                    maximum=4096,
+                                    value=config.get('def_width'),
+                                    step=64,
+                                    precision=0,
+                                    interactive=True
+                                )
+
+                                height_input = gr.Number(
+                                    label="Height",
+                                    minimum=0,
+                                    maximum=4096,
+                                    value=config.get('def_height'),
+                                    step=64,
+                                    precision=0,
+                                    interactive=True
+                                )
+
+
+                        with gr.Row():
+                            btn_swap = gr.Button("🔄 Swap dimensions (w ↔ h)")
+                            btn_resize = gr.Button("📐 Resize and Show", variant="primary")
+
+                        with gr.Row():
+                            output_img = gr.Image(label="Resized Image", type="filepath", sources=[], interactive=False)
+                            output_mask = gr.Image(label="Resized Mask", type="filepath", sources=[], interactive=False)
+
+                with gr.Accordion(label="Standard Pipeline", open=False):
+                    with gr.Row():
+                       output_img_ = gr.Image(label="Input Image", type="filepath", sources="upload", interactive=True)
+                       output_mask_ = gr.Image(label="Input Mask", type="filepath", sources="upload", interactive=False)
+
                 with gr.Row():
                     gen_btn = gr.Button(
                         value="Generate", size="lg",
@@ -287,6 +453,10 @@ with gr.Blocks()as img2img_block:
                         interactive=False,
                         buttons=['copy'],
                     )
+
+
+
+
 
     ordered_keys, ordered_components = get_ordered_inputs(inputs_map)
 
@@ -396,14 +566,98 @@ with gr.Blocks()as img2img_block:
         outputs=cfg_comp
     )
 
-    img_inp_img2img.change(
-        size_updater,
-        inputs=img_inp_img2img,
+
+
+    sam_generate_btn.click(
+        fn=generate_sam3_masks,
+        inputs=[sam_img_editor, sam_prompt, sam_model_dropdown, nms_tresh, score_thresh],
         outputs=[
-            generation_settings_ui['in_width'],
-            generation_settings_ui['in_height']
+            sam_img_editor,
+            sam_mask_selector,
+            sam_status
         ]
     )
+
+    sam_mask_selector.change(
+        fn=on_checkbox_change,
+        inputs=[
+            sam_mask_selector,
+            sam_img_editor
+        ],
+        outputs=sam_img_editor
+    )
+
+    btn_swap.click(
+        fn=swap_dimensions,
+        inputs=[width_input, height_input],
+        outputs=[width_input, height_input]
+    )
+
+
+    btn_resize.click(
+        fn=resize_and_show,
+        inputs=[sam_img_editor, final_mask_preview, width_input, height_input],
+        outputs=[
+            output_img,
+            output_mask,
+        ]
+    )
+    sam_refresh_btn.click(
+        fn=refresh_sam_models,
+        inputs=[sam_model_dropdown],
+        outputs=[sam_model_dropdown],
+    )
+    sam_extract_btn.click(
+        fn=process_corrected_mask,
+        inputs=[
+            sam_img_editor,
+            mask_dilation,
+            mask_erosion,
+            mask_blur,
+            invert_mask
+        ],
+        outputs=[
+            sam_status,
+            final_mask_preview
+        ]
+    )
+    # Resize panel -> Generation Settings
+    width_input.change(
+        fn=lambda x: int(x),
+        inputs=width_input,
+        outputs=generation_settings_ui['in_width']
+    )
+
+    height_input.change(
+        fn=lambda x: int(x),
+        inputs=height_input,
+        outputs=generation_settings_ui['in_height']
+    )
+
+    output_img_.upload(
+    fn=check_image,
+    inputs=output_img_,
+    outputs=output_mask_
+    )
+
+    output_img.change(
+        fn=lambda x: x,
+        inputs=output_img,
+        outputs=inputs_map['in_img_inp'])
+    output_img_.input(
+        fn=load_input_image_standard_pipeline,
+        inputs=output_img_,
+        outputs=[inputs_map['in_img_inp'],inputs_map['in_img_mask']])
+    output_mask_.input(
+        fn=lambda x: x,
+        inputs=output_mask_,
+        outputs=inputs_map['in_img_mask'])
+    output_mask.change(
+        fn=lambda x: x,
+        inputs=output_mask,
+        outputs=inputs_map['in_img_mask'])
+
+
 
     img2img_params['pprompt'] = prompts_ui['in_pprompt']
     img2img_params['nprompt'] = prompts_ui['in_nprompt']

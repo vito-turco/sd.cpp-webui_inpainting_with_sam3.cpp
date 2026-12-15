@@ -1,73 +1,24 @@
-# sd.cpp-webui - A Lightweight Gradio WebUI for stable-diffusion.cpp
+# sd.cpp-webui_inpainting_with_sam3.cpp
+<p align="center">
+<img width="1024" height="1024"  src="assets/screenshot.png" />
+</p>
 
-**sd.cpp-webui** is a simple, lightweight [Gradio](https://github.com/gradio-app/gradio)-based web interface for [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp).
+This is a fork of [daniandtheweb/sd.cpp-webui](https://github.com/daniandtheweb/sd.cpp-webui), in which I implemented a dedicated section, in img2img tab, for generating masks using PABannier's sam3.cpp, while also adding the option to refine these masks—or create them from scratch—using a brush tool. I’ve also kept the original interface, which allows for separate uploads of the input image and the mask, giving users the flexibility to choose their preferred workflow. 
+There is also the possibility to merge more than one mask before extracting the final binary mask, to choose the sam3.cpp model and the inference parameters, to dilate, blur and erode the mask. Finally, the possibility to invert the mask (i.e. foreground->background) is included.
 
-Designed to run local AI text-to-image and video generation models without heavy dependencies, this program acts primarily as a command generator for **stable-diffusion.cpp**, with some extra features for image management.
+It is just into a prototyping state right now, so  feel free to issue any bug you may encounter or suggest improvements. 
 
-## Features
+The only dependency I added is requests to run the segmentation with SAM3.cpp server.
 
-- **Lightweight:** Minimal Python dependencies (Gradio is the main requirement, no PyTorch required).
-- **Feature support:** Supports most **stable-diffusion.cpp** features (missing features are work in progress).
-- **Generation preview:** Live image preview using **stable-diffusion.cpp**'s native preview option.
-- **Image management:** Built-in image gallery.
-- **Metadata reader:** Built-in metadata reader to extract generation data from images.
-- **Secure access:** Optional protected login with user credentials.
+You'll need to compile the binaries for sam3.cpp following the instructions in [PABannier/sam3.cpp](https://github.com/PABannier/sam3.cpp) and put the server binary into the project root folder, as you would do for the sd.cpp binaries.
+Moreover, you need to download SAM3.cpp weights and put them into models/sam folder. 
 
-## **stable-diffusion.cpp**'s supported models
+The license is the same as that of the original repos, with the addition of SAM's terms of use.
 
-This WebUI, by using **stable-diffusion.cpp** as its core, supports a large number of image/video generation models, including:
+### Future development
+* Multiclass masking with SAM: introduce the possibility to add instances of different classes to the final binary mask.
+* Enabling CUDA inference with sam3.cpp server. When compiling with  CUDA support, I get the error "ggml_cuda_graph_evaluate_and_capture: op not supported node_18 (WIN_PART)", which seems to suggest that Window Partition function is not implemented with CUDA support in the main branch of ggml right now. If you manage to get it working, you can take advantage of CUDA acceleration by simply modifying the run command at the beginning of sam_utils.py.
 
-- SD1.x, SD2.x, SD-Turbo, SDXL, SDXL-Turbo, NitroFusion
-- SD3, SD3.5, FLUX.1-Krea-dev, FLUX.1-dev, FLUX.1-schnell, FLUX.2-dev, Chroma, Qwen Image, Z-Image-Turbo
-- FLUX.1-Kontext-dev, Qwen Image Edit, Qwen Image Edit 2509
-- Wan2.1, Wan2.2
-- TAESD
-- PhotoMaker
-- ControlNet
-- Upscaling models
-- LoRAs and embeddings
+### Credits
+Thanks to [daniandtheweb/sd.cpp-webui](https://github.com/daniandtheweb/sd.cpp-webui) and [PABannier/sam3.cpp](https://github.com/PABannier/sam3.cpp) for their great job.
 
-## Installation and Running
-
-### Dependencies
-
-- Python (3.13 on Windows)
-- Git (Recommended)
-
-### Setup
-
-- Detailed instructions for Linux/MacOS: [`sdcpp_webui.sh`](https://github.com/daniandtheweb/sd.cpp-webui/blob/master/docs/linux.md)
-- Detailed instructions for Windows: [`sdcpp_webui_windows.ps1`](https://github.com/daniandtheweb/sd.cpp-webui/blob/master/docs/windows.md)
-
-- Quick Start for experienced users:
-
-  1. Clone the repository:
-
-      ```bash
-      git clone https://github.com/daniandtheweb/sd.cpp-webui.git
-      ```
-
-  2. Obtain the `stable-diffusion.cpp` binary (sd-cli for Linux/MacOS or sd-cli.exe for Windows) by compiling or downloading it from the releases and place it in the main `sd.cpp-webui` folder.
-
-  3. Run `sdcpp_webui.sh` if you're on Linux/MacOS or `sdcpp_webui_windows.ps1` if you're on Windows.
-
-  4. Access the WebUI with the browser at `http://localhost:7860/`.
-
-
-<img width="2860" height="1954" alt="Screenshot of sd.cpp-webui, a lightweight Gradio interface for local AI image generation using stable-diffusion.cpp" src="https://github.com/user-attachments/assets/9e6cc19f-55f4-4f76-8202-fa41bbbc4975" />
-
-
-## Contributors
-
-Thank you to all the contributors!
-
-[![Contributors](https://contrib.rocks/image?repo=daniandtheweb/sd.cpp-webui)](https://github.com/daniandtheweb/sd.cpp-webui/graphs/contributors)
-
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=daniandtheweb/sd.cpp-webui&type=Date)](https://star-history.com/#daniandtheweb/sd.cpp-webui&Date)
-
-## Credits
-
-- stable-diffusion.cpp - [https://github.com/leejet/stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp)
-- Gradio - [https://github.com/gradio-app/gradio](https://github.com/gradio-app/gradio)
