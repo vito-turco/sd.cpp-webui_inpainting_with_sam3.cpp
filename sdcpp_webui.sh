@@ -19,7 +19,7 @@ Options:
     --allow-insecure-dir:    Allows the usage of external or linked directories based on config.json
 
 EOF
-exit "${1:-0}"
+exit 0
 }
 
 for arg in "$@"; do
@@ -34,7 +34,7 @@ for arg in "$@"; do
       ;;
     *)
       printf "Error: Unknown command parameter: %s\n" "$arg" >&2
-      print_help 1
+      print_help
       ;;
   esac
 done
@@ -52,18 +52,21 @@ elif [ ! -x "sd-cli" ] && ! command -v "sd-cli" > /dev/null && \
   exit 1
 fi
 
-if [ ! -f "venv/bin/activate" ]; then
+if [ ! -d "venv" ]; then
     echo "Creating virtual environment..."
-    if ! python3 -m venv venv; then
-        echo "Error: failed to create the virtual environment."
-        exit 1
-    fi
+    python3 -m venv venv
 fi
 
 echo "Activating virtual environment..."
 source "venv/bin/activate"
 
-pip install --quiet --disable-pip-version-check -r requirements.txt
+if pip freeze | grep -q -F -f requirements.txt; then
+    echo "Requirements are satisfied."
+else
+    echo "Installing requirements..."
+    pip install -r requirements.txt --upgrade pip
+    echo "Requirements installed."
+fi
 
 if [ $# -eq 0 ]; then
     printf "Starting the WebUI...\n\n"
