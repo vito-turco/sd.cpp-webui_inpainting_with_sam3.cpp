@@ -125,7 +125,7 @@ class SDChoicesCache:
                 for chunk in iter(lambda: f.read(8192), b""):
                     h.update(chunk)
             return h.hexdigest()
-        except (OSError, FileNotFoundError) as e:
+        except (IOError, FileNotFoundError) as e:
             print(f"Failed to hash file {path}: {e}")
             return None
 
@@ -183,7 +183,7 @@ class SDChoicesCache:
                         "choices": self._help_cache
                     }, f, indent=2
                 )
-        except (OSError, TypeError, ValueError) as e:
+        except (IOError, TypeError, ValueError) as e:
             print(f"Failed to write to cache file: {e}")
 
     def _load_help_text_sync(self, force_refresh=False):
@@ -212,7 +212,7 @@ class SDChoicesCache:
                     if any(self._help_cache.values()):
                         cache_valid = True
 
-            except (OSError, json.JSONDecodeError) as e:
+            except (IOError, json.JSONDecodeError) as e:
                 print(
                     f"Error reading cache file: {e}. Rebuilding cache."
                 )
