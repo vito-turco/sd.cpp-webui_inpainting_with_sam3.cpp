@@ -1,6 +1,7 @@
 """sd.cpp-webui - utils - prompt management module"""
 
 import os
+from typing import Tuple, List
 
 from .file_utils import load_json, save_json
 

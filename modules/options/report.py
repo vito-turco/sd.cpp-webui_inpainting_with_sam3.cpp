@@ -19,6 +19,7 @@ This module must not import application modules.
 
 import re
 import sys
+from typing import Dict, List
 
 from modules.options import registry
 from modules.options.spec import (

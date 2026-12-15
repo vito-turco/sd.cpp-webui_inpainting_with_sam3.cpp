@@ -3,7 +3,7 @@
 import os
 import re
 import json
-from typing import Any
+from typing import Any, Dict, Optional
 from PIL import Image, PngImagePlugin
 
 

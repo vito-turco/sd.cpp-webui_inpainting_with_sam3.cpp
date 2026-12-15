@@ -2,6 +2,7 @@
 
 import struct
 import os
+from typing import Tuple, Optional
 
 
 def get_avi_resolution(filepath: str) -> tuple[int | None, int | None]:

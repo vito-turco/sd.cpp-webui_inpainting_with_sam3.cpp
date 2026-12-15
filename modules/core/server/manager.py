@@ -2,7 +2,7 @@
 
 import threading
 import time
-from typing import Any
+from typing import Dict, Any
 
 import gradio as gr
 
