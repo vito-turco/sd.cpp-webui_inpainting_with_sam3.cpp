@@ -1,9 +1,12 @@
 """sd.cpp-webui - Streaming queue manager module
 
-The job queue of both modes (CLI and server). Jobs run one at a time;
-each generator yield is pushed to a per-job subscriber queue that the
-click handler drains, which lets Gradio stream updates natively without
-a timer.
+UI-mode companion to modules/utils/queue.py. The original queue caches the
+latest snapshot of one job's state and relies on an external poller (UI
+timer) to pull it into the interface. This variant pushes each generator
+yield to a per-job subscriber queue that the click handler drains, which
+lets Gradio stream updates natively without a timer.
+
+CLI mode keeps using queue.py unchanged.
 """
 
 import queue

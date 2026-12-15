@@ -221,8 +221,11 @@ with gr.Blocks() as imgedit_block:
         preset_flag=is_loading_preset
     )
 
+    timer = gr.Timer(value=0.1, active=False)
+
     ui_outputs = {
         'gen_btn': gen_btn,
+        'timer': timer,
         'command': command,
         'progress_bar': progress_bar,
         'stats': stats,
