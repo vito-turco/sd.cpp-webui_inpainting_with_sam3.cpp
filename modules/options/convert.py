@@ -462,7 +462,7 @@ def api_preview_interval(value, ctx):
     return max(1, _num(_get(ctx, 'preview_interval'), int) or 1)
 
 
-CONVERTERS: dict[str, Callable] = {
+CONVERTERS: Dict[str, Callable] = {
     'int': to_int,
     'float': to_float,
     'text': to_text,
