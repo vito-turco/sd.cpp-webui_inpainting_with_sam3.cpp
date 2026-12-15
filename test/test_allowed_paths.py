@@ -2,7 +2,7 @@
 
 import os
 
-from modules.app import get_allowed_paths
+from sdcpp_webui import get_allowed_paths
 
 
 def test_external_dirs_are_allowed(tmp_path):
