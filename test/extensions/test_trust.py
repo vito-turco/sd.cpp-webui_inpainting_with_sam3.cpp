@@ -1,7 +1,6 @@
 """Asking before running a new or changed extension."""
 
 import os
-from pathlib import Path
 
 from modules.extensions import trust
 from modules.extensions.host import extensions
@@ -110,12 +109,12 @@ def test_the_approval_of_a_removed_extension_is_forgotten(
     shown = answers(monkeypatch, True, True, True)
     load_extensions(cfg)
     store = trust.store_path()
-    assert set(json.loads(Path(store).read_text())) == {'thing', 'other'}
+    assert set(json.load(open(store))) == {'thing', 'other'}
 
     (tmp_path / 'exts' / 'other.py').unlink()
     _restart()
     assert load_extensions(cfg) == ['thing']
-    assert set(json.loads(Path(store).read_text())) == {'thing'}
+    assert set(json.load(open(store))) == {'thing'}
 
     (tmp_path / 'exts' / 'other.py').write_text(
         'API_VERSION = 1\n' + SOURCE)                     # put back
@@ -141,7 +140,7 @@ def test_an_unreadable_folder_forgets_nothing(
     _restart()
     assert load_extensions(cfg) == []
     monkeypatch.undo()
-    assert set(json.loads(Path(store).read_text())) == {'thing'}
+    assert set(json.load(open(store))) == {'thing'}
 
 
 def test_the_dialog_shows_the_reasons_and_says_when_there_is_none(
