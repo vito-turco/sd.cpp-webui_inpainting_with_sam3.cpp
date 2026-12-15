@@ -191,8 +191,8 @@ with gr.Blocks() as imgedit_block:
             # inputs_map.update(experimental_ui)
 
             with gr.Row():
-                refresh_choices = gr.Button(
-                    value="Refresh sd choices"
+                refresh_opt = gr.Button(
+                    value="Refresh sd options"
                 )
 
         # Output
@@ -284,7 +284,7 @@ with gr.Blocks() as imgedit_block:
         outputs=[]
     )
 
-    refresh_choices.click(
+    refresh_opt.click(
         refresh_all_options,
         inputs=[],
         outputs=[

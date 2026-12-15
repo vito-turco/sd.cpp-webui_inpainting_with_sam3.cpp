@@ -74,40 +74,42 @@ def exe_name(mode="cli"):
     )
 
 
-class SDChoicesCache:
+class SDOptionsCache:
     """
-    Loads and caches the choices stable-diffusion.cpp accepts for some of its
-    arguments (samplers, schedulers, preview modes, ...).
+    Class to load and cache stable-diffusion.cpp command options synchronously.
 
-    The choices are read from the executable's --help output. The cache uses
-    file hashes of both the sd binary and this script to stay in sync with
-    them.
+    This class provides a robust and efficient way to retrieve and cache
+    command-line options from the stable-diffusion.cpp executable's helpers
+    output.
+    It uses file hashes of both the sd binary and this script to ensure the
+    cache is always in sync.
 
     Attributes:
         SD_PATH: Full path to the SD binary.
         SCRIPT_PATH: Full path to this Python script.
         SD: Executable name for subprocess calls (remains as before).
-        _CACHE_FILE: JSON file that stores the choices and dependency hashes.
-        _FLAGS: The sd arguments whose choices are cached.
-        _help_cache: Dictionary holding the cached choices, by flag.
+        _CACHE_FILE: JSON file path to store cached options and
+                     dependency hashes.
+        _OPTIONS: List of SD command-line options to cache.
+        _help_cache: Dictionary holding cached option values.
     """
 
     def __init__(self, mode="cli", first_run=False):
         """
-        Initializes the SDChoicesCache and prepares the cache.
+        Initializes the SDOptionsCache and prepares the cache.
         """
         try:
             self.SD_PATH = exe_name(mode=mode)
             self.SD = os.path.basename(self.SD_PATH)
         except RuntimeError as e:
-            print(f"SDChoicesCache Initialization Error: {e}")
+            print(f"SDOptionsCache Initialization Error: {e}")
             self.SD_PATH = None
             self.SD = None
 
         self.SCRIPT_PATH = os.path.abspath(__file__)
 
-        self._CACHE_FILE = "choices_cache.json"
-        self._FLAGS = ["--sampling-method", "--scheduler", "--preview",
+        self._CACHE_FILE = "options_cache.json"
+        self._OPTIONS = ["--sampling-method", "--scheduler", "--preview",
                          "--type", "--prediction", "--rng", "--sampler-rng"]
         self._help_cache = {}
 
@@ -129,7 +131,7 @@ class SDChoicesCache:
             return None
 
     def _run_and_cache_help(self):
-        """Runs the --help command, parses the choices, and caches them."""
+        """Runs the --help command, parses options, and caches them."""
         if not self.SD_PATH:
             print("Cannot run --help: Executable path is None.")
             return
@@ -144,7 +146,7 @@ class SDChoicesCache:
             )
             help_text = process.stdout
 
-            for option in self._FLAGS:
+            for option in self._OPTIONS:
                 match = re.search(
                     fr"^\s*{re.escape(option)}\s.*?\[([^\]]+)\]",
                     help_text,
@@ -160,15 +162,8 @@ class SDChoicesCache:
             print(f"Failed to run SD --help command: {e}")
 
         self._help_cache = {
-            opt: help_cache.get(opt, []) for opt in self._FLAGS
+            opt: help_cache.get(opt, []) for opt in self._OPTIONS
         }
-
-        if not any(self._help_cache.values()):
-            # Nothing was parsed (the help call failed or its format
-            # changed). Don't keep it: an empty cache would be trusted until
-            # the binary changes, and the built-in fallbacks would be used.
-            print("No choices found in the --help output: not caching them.")
-            return
 
         sd_hash = self._hash_file(self.SD_PATH)
         script_hash = self._hash_file(self.SCRIPT_PATH)
@@ -179,14 +174,14 @@ class SDChoicesCache:
                     {
                         "sd_hash": sd_hash,
                         "script_hash": script_hash,
-                        "choices": self._help_cache
+                        "options": self._help_cache
                     }, f, indent=2
                 )
         except (IOError, TypeError, ValueError) as e:
             print(f"Failed to write to cache file: {e}")
 
     def _load_help_text_sync(self, force_refresh=False):
-        """Synchronously load the SD --help choices, using the JSON cache."""
+        """Synchronously load SD --help output and cache options to JSON."""
         if (
             force_refresh
             or not self.SD_PATH
@@ -206,9 +201,8 @@ class SDChoicesCache:
 
                 if (data.get("sd_hash") == current_sd_hash and
                         data.get("script_hash") == current_script_hash):
-                    self._help_cache = data.get("choices", {})
-                    # A cache without any choice is not a cache
-                    if any(self._help_cache.values()):
+                    self._help_cache = data.get("options", {})
+                    if self._help_cache:
                         cache_valid = True
 
             except (IOError, json.JSONDecodeError) as e:
@@ -219,30 +213,30 @@ class SDChoicesCache:
         if not cache_valid:
             self._run_and_cache_help()
 
-    def _parse_help_flag(self, flag: str):
-        """Return the cached choices of a given sd flag."""
-        return self._help_cache.get(flag, [])
+    def _parse_help_option(self, option_name: str):
+        """Return cached values for a given SD --help option."""
+        return self._help_cache.get(option_name, [])
 
     def refresh(self):
         """
-        Public method to force a refresh of the choices from the executable.
+        Public method to force a refresh of the options from the executable.
         """
         self._load_help_text_sync(force_refresh=True)
 
-    def get_choices(self, name: str):
-        """Public getter to return the choices of a named argument.
+    def get_opt(self, option: str):
+        """Public getter to return values for a named option.
 
         Args:
-            name: Name of the argument ('samplers', 'schedulers', 'previews',
-                  'prediction', 'rng', 'sampler_rng').
+            option: Name of the option ('samplers', 'schedulers', 'previews',
+                    'prediction', 'rng', 'sampler_rng').
 
         Returns:
-            List of the available choices.
+            List of available values for the option.
 
         Raises:
-            ValueError: If an unknown name is provided.
+            ValueError: If unknown option name is provided.
         """
-        flags = {
+        option_map = {
             "samplers": "--sampling-method",
             "schedulers": "--scheduler",
             "previews": "--preview",
@@ -250,15 +244,15 @@ class SDChoicesCache:
             "rng": "--rng",
             "sampler_rng": "--sampler-rng"
         }
-        if name not in flags:
+        if option not in option_map:
             raise ValueError(
-                f"Unknown choices '{name}'. "
-                f"Valid names are: {list(flags.keys())}"
+                f"Unknown option '{option}'. "
+                f"Valid options are: {list(option_map.keys())}"
             )
 
-        parsed = self._parse_help_flag(flags[name])
+        parsed_options = self._parse_help_option(option_map[option])
 
-        if not parsed:
+        if not parsed_options:
             fallbacks = {
                 "samplers": [
                     "euler", "euler_a", "heun", "dpm2", "dpm++2s_a",
@@ -286,6 +280,6 @@ class SDChoicesCache:
                     "cpu"
                 ],
             }
-            return fallbacks.get(name, [])
+            return fallbacks.get(option, [])
 
-        return parsed
+        return parsed_options
